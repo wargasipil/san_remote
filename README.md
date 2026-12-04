@@ -56,38 +56,26 @@ How to install the extension and use the CLI and MCP server:
 
 ## Use it from Go
 
-There is no release tag yet. `@main` gives the latest commit as a
-pseudo-version:
+Releases are git tags: `vX.Y.Z` for the root module and `cli/vX.Y.Z` for
+the command line's module. The first ones are `v0.1.0` and `cli/v0.1.0`
+(2026-12-04).
 
 ```
-go get github.com/wargasipil/san_remote@main
+go get github.com/wargasipil/san_remote@latest                          # the client SDK, server, page, hub, ...
+go get github.com/wargasipil/san_remote/cli@latest                      # cli/commands and cli/mcp, for your own command line
+go install github.com/wargasipil/san_remote/cli/cmd/san_remote@latest   # the binary, into $(go env GOPATH)/bin
 ```
 
-That works for the root module only. The command line's module (`cli/`)
-reaches the root module through `replace github.com/wargasipil/san_remote => ../`
-in its `go.mod`, and Go ignores a dependency's `replace`, so
-`go get github.com/wargasipil/san_remote/cli@main` and
-`go install github.com/wargasipil/san_remote/cli/cmd/san_remote@main` both
-fail for now. Build the binary from a clone (see Development). To use
-`cli/commands` or `cli/mcp` in your own program, point your module at a
-clone with a `replace` for each module:
-
-```
-require (
-	github.com/wargasipil/san_remote v0.0.0
-	github.com/wargasipil/san_remote/cli v0.0.0
-)
-
-replace (
-	github.com/wargasipil/san_remote => ../san_remote
-	github.com/wargasipil/san_remote/cli => ../san_remote/cli
-)
-```
+A binary from `go install` reports its module version
+(`san_remote --version`: `v0.1.0`); one from `build.ps1` or `build.sh`
+reports the build's date and time. The extension does not come with
+`go install`: build it from a clone ([docs/readme.md](docs/readme.md#install)).
 
 In san_knowledge this repository is the submodule
-`golang/packages/san_remote`, and the modules built on it use these
-`replace` lines with paths into it (`../../packages/san_remote`). In a fresh
-clone of san_knowledge, run
+`golang/packages/san_remote`. The modules built on it point at it with a
+`replace` for each module (`../../packages/san_remote` and
+`../../packages/san_remote/cli`), so they build against the submodule's
+files, not a release. In a fresh clone of san_knowledge, run
 `git submodule update --init golang/packages/san_remote` first.
 
 ### The client SDK
@@ -252,6 +240,19 @@ exclude list, so both Go and TypeScript are generated), its TypeScript in
 `extension/src/background/` registered in `services.ts`, and a rebuild and
 Reload of the extension:
 [docs/worker-services.md](docs/worker-services.md#add-a-worker-service-step-by-step).
+
+**`go.work`.** The root's `go.work` uses both modules, so in a clone
+`cli/` builds against the root's own files, not the release its `go.mod`
+names. `GOWORK=off go test ./...` in `cli/` tests it against that release,
+as `go install` builds it.
+
+**Releasing.** The root first, because `cli/go.mod` names its version:
+1. Tag the root and push the tag: `git tag vX.Y.Z`, then
+   `git push origin vX.Y.Z`.
+2. In `cli/`: `GOWORK=off go get github.com/wargasipil/san_remote@vX.Y.Z`,
+   then `GOWORK=off go mod tidy` and `GOWORK=off go test ./...`. Commit,
+   and push the commit.
+3. Tag that commit `cli/vX.Y.Z` and push the tag.
 
 **Working from san_knowledge.** There the folder is a submodule. Commit and
 push a change here first, on `main`. Then commit the new submodule pointer

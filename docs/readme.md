@@ -44,8 +44,10 @@ You need:
    `golang/packages/san_remote`).
 2. Build the CLI: `pwsh build.ps1` (or `bash build.sh`) in the
    repository's root. It vets and tests the package and `cli/`, and writes
-   `bin/san_remote.exe` and `bin/san_remote`. (`go install ...@main` does
-   not work yet, see [README.md](../README.md#use-it-from-go).)
+   `bin/san_remote.exe` and `bin/san_remote`. Or install the binary alone,
+   without building: `go install github.com/wargasipil/san_remote/cli/cmd/san_remote@latest`
+   writes it to `$(go env GOPATH)/bin`. The extension still comes from the
+   clone.
 3. Build the extension: in `extension/`, run `npm install`, then
    `npm run build`. It writes `extension/dist/`.
 4. Load it:
@@ -304,8 +306,10 @@ need a token and TLS first.
 
 The package is the hub (`hub/`), the page toolkit (`page/`), the `server`
 package, the client SDK, the protos and generated code, and the extension
-(`extension/`); `cli/` is the command line, a module of its own that points
-at the package with a `replace`.
+(`extension/`); `cli/` is the command line, a module of its own. The
+root's `go.work` builds `cli/` against the package's files in the clone;
+its `go.mod` names the released package (`v0.1.0`), which `go install`
+uses. How to release: [README.md](../README.md#development).
 
 ```powershell
 pwsh build.ps1                                  # vet, test (package + cli/), build both binaries

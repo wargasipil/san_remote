@@ -17,6 +17,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"syscall"
 
 	"github.com/urfave/cli/v3"
@@ -24,8 +25,22 @@ import (
 	"github.com/wargasipil/san_remote/cli/commands"
 )
 
-// version is stamped at build time.
-var version = "dev"
+// version is stamped at build time (build.ps1, build.sh). A binary from
+// `go install github.com/wargasipil/san_remote/cli/cmd/san_remote@v0.1.0`
+// has no stamp and reports its module version instead.
+var version = ""
+
+// versionOf is the stamp, else the module version Go recorded in the
+// binary, else "dev" (a plain go build or go run).
+func versionOf(stamped string, info *debug.BuildInfo, ok bool) string {
+	if stamped != "" {
+		return stamped
+	}
+	if ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return "dev"
+}
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -38,6 +53,8 @@ func main() {
 }
 
 func root(in io.Reader, out io.Writer) *cli.Command {
+	info, ok := debug.ReadBuildInfo()
+	version := versionOf(version, info, ok)
 	return &cli.Command{
 		Name:     "san_remote",
 		Usage:    "run JavaScript in your own browser through the San Remote extension",
