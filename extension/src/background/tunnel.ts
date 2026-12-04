@@ -14,7 +14,7 @@ import { logDone, logStart } from '../log';
 import { browserHeader, tabHeader } from './target';
 
 // Worker services: Connect services this worker serves to Go code through
-// the hub (docs/worker-services.md in golang/packages/san_remote; the user,
+// the hub (docs/worker-services.md in this repository; the user,
 // 2026-12-03: "we need ability to call that service worker by san remote as
 // connect rpc to"). A Go client calls the hub; the hub sends the call down
 // the Attach stream as an rpc_call; serveCall runs it through the same

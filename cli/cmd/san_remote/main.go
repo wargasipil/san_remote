@@ -1,6 +1,6 @@
 // Command san_remote is San Remote's browser bridge on the command line.
 // `san_remote serve` is the server the San Remote extension
-// (golang/packages/san_remote/extension) attaches to; the other commands,
+// (extension/ in this repository) attaches to; the other commands,
 // and `san_remote mcp` for Claude, send it JavaScript to run in a tab and
 // tab commands. The site commands (X, Threads, ...) are San Remote Apps'
 // `san_remote_apps`, which has these commands too.

@@ -31,7 +31,7 @@ import (
 // (it serves WorkerTestService and attaches to this test's server, never to
 // San Remote on 7476), node, and the extension's npm install (playwright-core):
 //
-//	cd golang/packages/san_remote/extension
+//	cd extension
 //	VITE_DEFAULT_SERVER=http://127.0.0.1:7586/san_remote VITE_TEST_SERVICES=1 npx vite build --outDir <dir> --emptyOutDir
 //	cd ..
 //	SAN_REMOTE_WORKER_E2E=1 SAN_REMOTE_E2E_EXTENSION=<dir> go test -run TestWorkerServices -v -timeout 5m ./e2e

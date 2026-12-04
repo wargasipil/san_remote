@@ -1,16 +1,19 @@
 # san_remote (the browser bridge)
 
-San Remote's browser bridge as a Go module, `github.com/wargasipil/san_remote`:
-it connects Go code, a CLI and Claude (MCP) to your own Chrome or Edge,
-signed in as you, through a browser extension. It carries tabs, JavaScript
-and screenshots (RemoteService), and calls to Connect services that an
-extension's service worker serves (worker services). It knows no website
-(the user, 2026-12-04: "the responsebility of packages/san_remote is bridge
-browser to cli or library so we can remote browser, handling site like X,
-thread and other should not be there"). The site services (X, Threads,
-Facebook, ...) are **San Remote Apps**, built on this package
-(`golang/apps/san_remote_apps` in
-[Vaziria/san_knowledge](https://github.com/Vaziria/san_knowledge)).
+San Remote's browser bridge: the repository
+[wargasipil/san_remote](https://github.com/wargasipil/san_remote) and the Go
+module `github.com/wargasipil/san_remote`. It connects Go code, a CLI and
+Claude (MCP) to your own Chrome or Edge, signed in as you, through a browser
+extension. It carries tabs, JavaScript and screenshots (RemoteService), and
+calls to Connect services that an extension's service worker serves (worker
+services).
+
+It knows no website (the user, 2026-12-04: "the responsebility of
+packages/san_remote is bridge browser to cli or library so we can remote
+browser, handling site like X, thread and other should not be there"). The
+site services (X, Threads, Facebook, ...) are **San Remote Apps**, built on
+this module in the san_knowledge repository:
+[golang/apps/san_remote_apps](https://github.com/Vaziria/san_knowledge/tree/main/golang/apps/san_remote_apps).
 
 ```
 your Go code ──Client (Connect)────────▶ hub (serve, :7476) ◀── extension ──▶ tab
@@ -27,9 +30,9 @@ a web page on loopback ──RemoteService over chrome.runtime ports──▶ ex
   one (San Remote Apps does): a tab of its own, calls into the site's
   injected script, waits that retry when the page reloads, pace, the window
   brought to the front, a screenshot on failure.
-- **`server/`**: the hub inside another program, as the tower's Browser
-  Remote Server runs it.
-- **The client SDK** (this folder's `san_remote` package): `NewClient`,
+- **`server/`**: the hub inside another program, as San Tower's Browser
+  Remote Server (in san_knowledge) runs it.
+- **The client SDK** (the root package, `san_remote`): `NewClient`,
   `Remote()`, worker-service helpers, typed errors, and `Call`/`Stream` for
   a program's own services on the same conventions.
 - **`cli/`**: its own module, `github.com/wargasipil/san_remote/cli`: the
@@ -53,19 +56,44 @@ How to install the extension and use the CLI and MCP server:
 
 ## Use it from Go
 
-From another module in the same repository, point at the package with a
-`replace`:
+There is no release tag yet. `@main` gives the latest commit as a
+pseudo-version:
 
 ```
-require github.com/wargasipil/san_remote v0.0.0
-
-replace github.com/wargasipil/san_remote => ../../packages/san_remote
+go get github.com/wargasipil/san_remote@main
 ```
+
+That works for the root module only. The command line's module (`cli/`)
+reaches the root module through `replace github.com/wargasipil/san_remote => ../`
+in its `go.mod`, and Go ignores a dependency's `replace`, so
+`go get github.com/wargasipil/san_remote/cli@main` and
+`go install github.com/wargasipil/san_remote/cli/cmd/san_remote@main` both
+fail for now. Build the binary from a clone (see Development). To use
+`cli/commands` or `cli/mcp` in your own program, point your module at a
+clone with a `replace` for each module:
+
+```
+require (
+	github.com/wargasipil/san_remote v0.0.0
+	github.com/wargasipil/san_remote/cli v0.0.0
+)
+
+replace (
+	github.com/wargasipil/san_remote => ../san_remote
+	github.com/wargasipil/san_remote/cli => ../san_remote/cli
+)
+```
+
+In san_knowledge this repository is the submodule
+`golang/packages/san_remote`, and the modules built on it use these
+`replace` lines with paths into it (`../../packages/san_remote`). In a fresh
+clone of san_knowledge, run
+`git submodule update --init golang/packages/san_remote` first.
 
 ### The client SDK
 
 Something must serve the hub: `san_remote serve`, or a program embedding
-it (the tower's Browser Remote Server), both at 127.0.0.1:7476.
+it (San Tower's Browser Remote Server), both at 127.0.0.1:7476.
 
 ```go
 import (
@@ -128,7 +156,7 @@ tabs, err := sr.Remote().ListTabs(ctx, nil) // a nil request is an empty one
 
 ### Embedding the hub
 
-What the tower does (through San Remote Apps' server package, which adds
+What San Tower does (through San Remote Apps' `server` package, which adds
 the site services): run the hub in your own process, at the address the
 extension, the CLI and Go clients expect.
 
@@ -208,7 +236,10 @@ browser.
 ## Development
 
 ```bash
+git clone https://github.com/wargasipil/san_remote
+cd san_remote
 pwsh build.ps1                      # vet + test (package and cli/), then bin/san_remote.exe and bin/san_remote
+bash build.sh                       # the same without PowerShell
 go vet ./... && go test ./...       # the package (cli/ and the extension are their own modules, so not walked)
 cd cli && go vet ./... && go test ./...
 go generate                         # after an RPC is added to RemoteService: rewrites remote_gen.go (internal/gensdk)
@@ -221,3 +252,17 @@ exclude list, so both Go and TypeScript are generated), its TypeScript in
 `extension/src/background/` registered in `services.ts`, and a rebuild and
 Reload of the extension:
 [docs/worker-services.md](docs/worker-services.md#add-a-worker-service-step-by-step).
+
+**Working from san_knowledge.** There the folder is a submodule. Commit and
+push a change here first, on `main`. Then commit the new submodule pointer
+in san_knowledge, together with the change there that uses it (San Remote
+Apps, the tower).
+
+**History.** This repository starts with one import commit (`bc19521`, made in
+the split of 2026-12-04). It is `golang/packages/san_remote` of
+san_knowledge at
+[24e50b7](https://github.com/Vaziria/san_knowledge/commit/24e50b7). The
+package's history before that, when it still held the sites, stays in
+san_knowledge. The design and the reasons for it are in
+[docs/external_repo/san_remote.md](https://github.com/Vaziria/san_knowledge/blob/main/docs/external_repo/san_remote.md)
+there.

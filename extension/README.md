@@ -5,8 +5,9 @@ on this computer and runs the JavaScript and tab commands the server sends, in
 this browser's tabs. Websites served on this computer's loopback can call the
 same commands straight from the page, without the server. How to install and
 use it is in [docs/readme.md](../docs/readme.md). It is part of the
-`github.com/wargasipil/san_remote` package (its `go.mod` here is an empty
-module that keeps Go tooling out of `node_modules`). It knows no site: the
+[wargasipil/san_remote](https://github.com/wargasipil/san_remote) repository
+(its `go.mod` here is an empty module that keeps Go tooling out of
+`node_modules`). It knows no site: the
 site services (X, Threads, ...) are San Remote Apps', in Go, and reach the
 page through `Exec` like any other caller.
 
@@ -17,7 +18,7 @@ debug side panel use React and Chakra UI. Vite builds it into `dist/`.
 npm install
 npm run build      # typecheck + build into dist/
 npm run dev        # rebuild on change; then reload the extension
-npm run gen        # regenerate src/gen from the protos (runs buf in golang/packages/san_remote)
+npm run gen        # regenerate src/gen from the protos (runs buf in the repository's root)
 ```
 
 To install, open `chrome://extensions`, turn on Developer mode, use **Load
@@ -65,7 +66,7 @@ the hub: Go calls the hub with a generated connect-go client, the hub sends
 the call down the Attach stream as an `rpc_call`, and the worker answers
 with numbered `rpc_reply` pieces through `Reply`. The full guide (adding
 one, calling it from Go, errors, limits) is
-[golang/packages/san_remote/docs/worker-services.md](../docs/worker-services.md).
+[docs/worker-services.md](../docs/worker-services.md).
 
 - **Register** a service in `workerServices()` in
   `src/background/services.ts`. When the worker attaches it announces every
@@ -200,14 +201,18 @@ Each website call shows in the side panel next to the hub's commands, marked
 
 ## The connectrpc-service-worker dependency
 
-`@wargasipil/connectrpc-service-worker` comes from npm (published from the
-submodule `typescripts/packages/connectrpc-service-worker`, which is its
-source: change it there, publish a new version, then bump it here and run
-`npm install`). To try an unpublished change of the package in the extension,
-point `package.json` at the folder for a while
-(`"file:../../../../typescripts/packages/connectrpc-service-worker"`, after
-`git -C ../../../.. submodule update --init typescripts/packages/connectrpc-service-worker`
-and `npm ci; npm run build` there).
+`@wargasipil/connectrpc-service-worker` comes from npm. Its source is the
+repository
+[wargasipil/connectrpc-service-worker](https://github.com/wargasipil/connectrpc-service-worker):
+change it there, publish a new version, then bump it here and run
+`npm install`. To try an unpublished change of the package in the
+extension, point `package.json` at a clone of it for a while
+(`"file:<path to the clone>"`, after `npm ci; npm run build` in the clone).
+In san_knowledge the clone is the submodule
+`typescripts/packages/connectrpc-service-worker`, which is
+`"file:../../../../typescripts/packages/connectrpc-service-worker"` from
+`extension/` (`git submodule update --init typescripts/packages/connectrpc-service-worker`
+in san_knowledge first).
 
 Worker services need 0.2.0 or later (`createCallHandler`), so the
 extension depends on `"^0.2.0"`.

@@ -45,8 +45,8 @@ San Remote already has two ways to make the browser do things:
 
 Use a **site service** for a website flow (post, schedule, read) driven by
 JavaScript in the page: it stays in Go, in San Remote Apps
-(`golang/apps/san_remote_apps` in the san_knowledge repo), built on this
-package's `page`, where the tower and the CLI test it. Use a **worker service** when the work belongs in the extension:
+([golang/apps/san_remote_apps](https://github.com/Vaziria/san_knowledge/tree/main/golang/apps/san_remote_apps)
+in the san_knowledge repo), built on this module's `page`, where the tower and the CLI test it. Use a **worker service** when the work belongs in the extension:
 something only the extension's APIs can do (`chrome.downloads`,
 `chrome.cookies`, `chrome.debugger`, `chrome.tabs` events, `chrome.storage`),
 state that lives in the service worker, a stream of browser events, or a
@@ -101,8 +101,9 @@ Unary and server-streaming methods work, the same as over the extension's
 ports. A browser can't hold a client stream open to the hub, so
 client-streaming and bidirectional methods are not supported.
 
-The ports: the hub is `san_remote serve` on **7476** (or the tower's
-Browser Remote Server, or the san_avtub crawler, on the same port). San
+The ports: the hub is `san_remote serve` on **7476** (or a program that
+embeds it on the same port: San Tower's Browser Remote Server or the
+san_avtub crawler, both in san_knowledge). San
 Remote Apps' api on **7478** does not carry worker services: the call must
 reach the process that holds the browsers' Attach streams.
 
@@ -162,8 +163,8 @@ any new package, so **add nothing to it**:
 Leave the new package out of the Go plugins' list.
 
 ```bash
-cd golang/packages/san_remote/extension
-npm run gen        # buf generate in golang/packages/san_remote, with protoc-gen-es from node_modules/.bin
+cd extension       # from the repository's root
+npm run gen        # buf generate in the repository's root, with protoc-gen-es from node_modules/.bin
 ```
 
 This writes `gen/san/remote/tabtools/v1/` (Go: messages and the
@@ -238,7 +239,7 @@ with a code to fail; the Go caller gets that code and message.
 ### 4. Build and reload the extension
 
 ```bash
-cd golang/packages/san_remote/extension
+cd extension
 npm run build      # tsc + vite into dist/
 ```
 
@@ -510,7 +511,7 @@ with `createRouterTransport` and set the target the way `readTarget` would,
 with an interceptor (`req.contextValues.set(targetKey, { tab: 7 })`), or
 send the headers.
 
-**End to end.** `e2e/worker_test.go` in this package runs the real
+**End to end.** `e2e/worker_test.go` in this repository runs the real
 extension in Playwright's Chromium against a throwaway server that has an
 app route and San Remote under `/san_remote`, and calls `WorkerTestService`
 from Go: unary, a 3 MiB body, a stream, cancel, deadline, `requireTab`,
@@ -519,7 +520,7 @@ needs a test build, which serves `WorkerTestService` and points at the
 test's own port, never at 7476:
 
 ```bash
-cd golang/packages/san_remote/extension
+cd extension
 npm install                     # playwright-core is a devDependency
 VITE_DEFAULT_SERVER=http://127.0.0.1:7586/san_remote VITE_TEST_SERVICES=1 \
   npx vite build --outDir "$TMPDIR/sr-ext-test" --emptyOutDir

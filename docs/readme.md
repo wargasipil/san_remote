@@ -18,13 +18,17 @@ and no profile of its own: it is your real browser with your real sign-ins.
 
 This is the bridge only: tabs, JavaScript, screenshots and worker services.
 Posting to Threads, X, Facebook and the other sites is **San Remote Apps**
-(`san_remote_apps`, in `golang/apps/san_remote_apps` of the san_knowledge
-repository), built on this package and the same extension. Why it is built
-this way is in the design doc, `docs/external_repo/san_remote.md` in that
-repository.
+(`san_remote_apps`, in
+[golang/apps/san_remote_apps](https://github.com/Vaziria/san_knowledge/tree/main/golang/apps/san_remote_apps)
+of the san_knowledge repository), built on this module and the same
+extension. Why it is built this way is in the design doc,
+[docs/external_repo/san_remote.md](https://github.com/Vaziria/san_knowledge/blob/main/docs/external_repo/san_remote.md)
+in that repository.
 
-Module `github.com/wargasipil/san_remote`, Go 1.26; the CLI is the module
-`github.com/wargasipil/san_remote/cli` in `cli/`.
+Repository [wargasipil/san_remote](https://github.com/wargasipil/san_remote):
+the module `github.com/wargasipil/san_remote`, Go 1.26, at its root, and the
+CLI as the module `github.com/wargasipil/san_remote/cli` in `cli/`. Paths
+below are from the repository's root.
 
 ## Install
 
@@ -35,16 +39,20 @@ You need:
 - buf, `protoc-gen-go`, `protoc-gen-connect-go` and `protoc-gen-es`, only to
   regenerate code from the proto
 
-1. Build the CLI: `pwsh build.ps1` (or `bash build.sh`) in this package's
-   folder. It vets and tests the package and `cli/`, and writes
-   `bin/san_remote.exe` and `bin/san_remote`.
-2. Build the extension: in `extension/`, run `npm install`, then
-   `npm run build`. It writes `dist/`.
-3. Load it:
+1. Get the code: `git clone https://github.com/wargasipil/san_remote`
+   (in san_knowledge it is already there, as the submodule
+   `golang/packages/san_remote`).
+2. Build the CLI: `pwsh build.ps1` (or `bash build.sh`) in the
+   repository's root. It vets and tests the package and `cli/`, and writes
+   `bin/san_remote.exe` and `bin/san_remote`. (`go install ...@main` does
+   not work yet, see [README.md](../README.md#use-it-from-go).)
+3. Build the extension: in `extension/`, run `npm install`, then
+   `npm run build`. It writes `extension/dist/`.
+4. Load it:
    1. Open `chrome://extensions` (Edge: `edge://extensions`).
    2. Turn on **Developer mode**.
    3. Choose **Load unpacked** and pick `extension/dist`.
-4. On the San Remote card, open **Details** and turn on **Allow User
+5. On the San Remote card, open **Details** and turn on **Allow User
    Scripts**. Without it the extension attaches but cannot run JavaScript,
    and its popup says so.
 
@@ -129,9 +137,26 @@ its sites'.
 
 `san_remote mcp` serves the bridge to Claude over MCP (stdio). It is a
 client of `serve` like the CLI, so start `serve` first. After rebuilding,
-reconnect with `/mcp`. San Remote Apps' `san_remote_apps mcp` serves the
-same tools plus its sites' (`threads_*`, `x_*`, ...); in the san_knowledge
-repository `.mcp.json` registers that one as the `san_remote` server.
+reconnect with `/mcp`.
+
+To give it to Claude Code, register it in a project's `.mcp.json`, with the
+path to the binary you built:
+
+```json
+{
+  "mcpServers": {
+    "san_remote": {
+      "type": "stdio",
+      "command": "<path to your clone>/bin/san_remote",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+San Remote Apps' `san_remote_apps mcp` serves the same tools plus its
+sites' (`threads_*`, `x_*`, ...). In the san_knowledge repository,
+`.mcp.json` registers that one as the `san_remote` server.
 
 | Tool | Arguments |
 |---|---|
@@ -231,7 +256,8 @@ next `serve`.
   site's post waiting on the site's own checks. The 15 minutes count from
   when the last command ended.
 - It checks every tenth of the limit (at most every 30 seconds), so it stops
-  at most that much late. The tower's San Remote server is not affected.
+  at most that much late. A program that embeds the hub (San Tower's
+  Browser Remote Server) is not affected.
 
 ## Security
 
@@ -244,7 +270,7 @@ in to, so the server is kept to this computer:
   through the `server` package, and asks for it: `LANHandler`
   (`hub.GuardLAN`; San Remote Apps' `LANAPI` for its site services) also
   takes a private network's address or this machine's name as `Host`, never
-  another name, with the same `Origin` rules. The tower
+  another name, with the same `Origin` rules. San Tower (in san_knowledge)
   does so when its Browser Remote Server is set to All networks (the user,
   2026-10-28); anyone on that network can then act as you.
 - Only the San Remote extension may attach. Its id is fixed by the `key` in
@@ -342,7 +368,9 @@ Otherwise it attaches to your `serve` as a second browser.
 - Only the San Remote extension attaches by default (`serve
   --extension-id` adds others); its own worker serves the worker services.
   Other extensions with a connectrpc service worker using the bridge is
-  planned, not built.
+  planned, not built: an extension would need to speak the Attach protocol
+  itself, which only San Remote's extension does today (the open question
+  in the design doc).
 
 ## See also
 
@@ -352,3 +380,7 @@ Otherwise it attaches to your `serve` as a second browser.
 - [worker-services.md](worker-services.md): worker services, Connect
   services of the extension's worker called from Go, and mounting San Remote
   under a prefix on your own server
+- [San Remote Apps](https://github.com/Vaziria/san_knowledge/tree/main/golang/apps/san_remote_apps):
+  the site services built on the bridge
+- [docs/external_repo/san_remote.md](https://github.com/Vaziria/san_knowledge/blob/main/docs/external_repo/san_remote.md)
+  in san_knowledge: the design and the reasons for it

@@ -30,7 +30,7 @@ export function routes(reattach: () => void) {
 }
 
 // workerServices registers the worker services: Connect services Go code
-// calls through the hub (golang/packages/san_remote/docs/worker-services.md).
+// calls through the hub (docs/worker-services.md in this repository).
 // Register yours here. The worker announces each one to the hub when it
 // attaches, and the hub forwards calls only for announced services. A method
 // reads the browser and tab the caller picked with

@@ -6,7 +6,7 @@ import { Code, ConnectError, createContextKey, type HandlerContext, type Interce
 // in connect rpc context"). Every service method reads them with
 // ctx.values.get(targetKey), for calls through the hub and over ports alike.
 
-// The headers, as the hub (golang/packages/san_remote/hub/worker.go) and
+// The headers, as the hub (hub/worker.go in this repository) and
 // the Go SDK (san_remote.BrowserHeader, TabHeader) name them.
 export const browserHeader = 'San-Remote-Browser';
 export const tabHeader = 'San-Remote-Tab';
