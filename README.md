@@ -66,6 +66,12 @@ go get github.com/wargasipil/san_remote/cli@latest                      # cli/co
 go install github.com/wargasipil/san_remote/cli/cmd/san_remote@latest   # the binary, into $(go env GOPATH)/bin
 ```
 
+They need Go 1.26 or newer. An older `go` switches to a Go 1.26 toolchain
+by itself (`GOTOOLCHAIN=auto`, the default), except outside a module when
+`GO111MODULE=auto` is set: then it stops with `requires go >= 1.26.0
+(running go 1.25.0)`. Run `go env -w GO111MODULE=on` (the default since Go
+1.16), or install Go 1.26.
+
 A binary from `go install` reports its module version
 (`san_remote --version`: `v0.1.0`); one from `build.ps1` or `build.sh`
 reports the build's date and time. The extension does not come with
